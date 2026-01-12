@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gayphone Yetkili Servis | Garanti Sorgulama</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e6e8ef;
+      --shadow: 0 10px 30px rgba(0,0,0,.08);
+      --primary:#111827;
+      --primary2:#4f46e5;
+      --okbg:#ecfdf5;
+      --okborder:#a7f3d0;
+      --badbg:#fff1f2;
+      --badborder:#fecdd3;
+      --warnbg:#fffbeb;
+      --warnborder:#fde68a;
+      --chip:#f3f4f6;
+      --progress:#111827;
+    }
+    [data-theme="dark"]{
+      --bg:#0b1020;
+      --card:#0f172a;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --border:#1f2a44;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --primary:#e5e7eb;
+      --chip:#111827;
+      --progress:#e5e7eb;
+      --okbg: rgba(16,185,129,.12);
+      --okborder: rgba(16,185,129,.35);
+      --badbg: rgba(244,63,94,.12);
+      --badborder: rgba(244,63,94,.35);
+      --warnbg: rgba(245,158,11,.12);
+      --warnborder: rgba(245,158,11,.35);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; padding:26px;
+      min-height:100vh;
+      display:grid; place-items:center;
+      background:
+        radial-gradient(1200px 500px at 20% -20%, rgba(79,70,229,.18), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(17,24,39,.12), transparent 55%),
+        var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+    }
+    .shell{ width:min(980px, 94vw); display:grid; gap:14px; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo{
+      width:42px;height:42px;border-radius:14px;
+      background:
+        linear-gradient(135deg, rgba(79,70,229,.95), rgba(17,24,39,.95));
+      position:relative;
+      box-shadow: 0 12px 24px rgba(79,70,229,.18);
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:10px 12px 12px 12px;
+      border-radius:10px;
+      border:2px solid rgba(255,255,255,.75);
+      transform: rotate(6deg);
+    }
+    .brand h1{
+      margin:0;
+      font-size:16px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .brand small{
+      color:var(--muted);
+      display:block;
+      margin-top:3px;
+      font-size:12px;
+    }
+    .actions{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .btn, .btn-ghost{
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      cursor:pointer;
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      display:inline-flex; align-items:center; gap:10px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.04);
+    }
+    .btn:hover, .btn-ghost:hover{ transform: translateY(-1px); }
+    .btn-primary{
+      background: linear-gradient(135deg, var(--primary2), var(--primary));
+      border:0;
+      color:#fff;
+      box-shadow: 0 12px 24px rgba(79,70,229,.20);
+    }
+    .btn-primary:disabled{
+      opacity:.6; cursor:not-allowed; transform:none;
+    }
+    .btn-ghost{
+      box-shadow:none;
+      background:transparent;
+    }
+    .icon{
+      width:16px;height:16px; display:inline-block;
+      border-radius:6px;
+      border:2px solid currentColor;
+      opacity:.9;
+    }
+    .moon{ border-radius:50%; border:2px solid currentColor; position:relative;}
+    .moon:after{
+      content:""; position:absolute; width:10px;height:10px; border-radius:50%;
+      background: var(--bg); right:-2px; top:1px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 860px){ .grid{ grid-template-columns:1fr; } }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .card h2{
+      margin:0 0 6px;
+      font-size:16px;
+    }
+    .sub{ margin:0 0 14px; color:var(--muted); font-size:13px; line-height:1.5; }
+
+    .form{
+      display:grid; gap:10px;
+    }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .input{
+      flex:1;
+      min-width: 220px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      font-size:16px;
+      background: transparent;
+      color:var(--text);
+      outline:none;
+      transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    }
+    .input:focus{
+      border-color: rgba(79,70,229,.65);
+      box-shadow: 0 0 0 3px rgba(79,70,229,.18);
+    }
+    .shake{
+      animation: shake .35s ease;
+    }
+    @keyframes shake{
+      0%,100%{ transform: translateX(0); }
+      25%{ transform: translateX(-6px); }
+      50%{ transform: translateX(6px); }
+      75%{ transform: translateX(-4px); }
+    }
+
+    .hintline{
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      color:var(--muted); font-size:12px;
+    }
+    .hintline b{ color:var(--text); font-weight:600; }
+
+    .progressWrap{
+      display:none;
+      margin-top:10px;
+      border:1px solid var(--border);
+      background: var(--chip);
+      border-radius:999px;
+      overflow:hidden;
+      height:10px;
+    }
+    .progressBar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(79,70,229,.95), var(--progress));
+      transition: width .35s ease;
+    }
+    .status{
+      min-height:22px;
+      margin-top:10px;
+      color:var(--muted);
+      font-size:13px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .spinner{
+      width:14px;height:14px;border-radius:50%;
+      border:2px solid rgba(127,127,127,.25);
+      border-top-color: currentColor;
+      animation: spin .7s linear infinite;
+      display:none;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg);} }
+
+    .result{
+      display:none;
+      margin-top:14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+    .resultHead{
+      padding:14px 14px 12px;
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(79,70,229,.10), transparent);
+    }
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.2px;
+      border:1px solid var(--border);
+      background: var(--chip);
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:50%;
+      background: #9ca3af;
+    }
+    .badge.ok{ background: var(--okbg); border-color: var(--okborder); }
+    .badge.ok .dot{ background: #10b981; }
+    .badge.bad{ background: var(--badbg); border-color: var(--badborder); }
+    .badge.bad .dot{ background: #f43f5e; }
+    .badge.warn{ background: var(--warnbg); border-color: var(--warnborder); }
+    .badge.warn .dot{ background: #f59e0b; }
+
+    .resultBody{
+      padding:14px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 700px){ .resultBody{ grid-template-columns:1fr; } }
+
+    .box{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background: rgba(255,255,255,.03);
+    }
+    .k{
+      display:flex; justify-content:space-between; gap:12px;
+      font-size:13px; padding:6px 0; border-bottom:1px dashed rgba(148,163,184,.35);
+    }
+    .k:last-child{ border-bottom:0; }
+    .k span{ color:var(--muted); }
+    .k b{ font-weight:700; }
+
+    .miniActions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:12px;
+    }
+
+    .asideTitle{ margin:0 0 6px; font-size:14px; }
+    .list{
+      margin:0; padding-left:18px;
+      color:var(--muted); font-size:13px; line-height:1.6;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: var(--chip);
+      font-size:12px; color:var(--muted);
+      margin-top:8px;
+    }
+
+    .history{
+      margin-top:10px;
+      display:grid; gap:10px;
+    }
+    .histItem{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex; justify-content:space-between; gap:10px; align-items:center;
+      background: rgba(255,255,255,.02);
+      font-size:13px;
+    }
+    .histItem small{ color:var(--muted); display:block; margin-top:2px; }
+    .histItem button{
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--text);
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+    }
+    .histItem button:hover{ transform: translateY(-1px); }
+
+    .footer{
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+      padding:6px 0 0;
+    }
+
+    /* Modal */
+    .modalOverlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.45);
+      display:none;
+      place-items:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(720px, 92vw);
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .modal h3{ margin:0 0 6px; font-size:16px; }
+    .modal p{ margin:0 0 10px; color:var(--muted); font-size:13px; line-height:1.6; }
+    .modal .row{ justify-content:flex-end; }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Gayphone Yetkili Servis Portalı</h1>
+          <small>Garanti Doğrulama • Cihaz Kayıt Kontrolü • Servis Bilgilendirme</small>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-ghost" id="kvkkBtn" type="button">KVKK / Şartlar</button>
+        <button class="btn" id="themeBtn" type="button" title="Koyu mod">
+          <span class="moon icon" aria-hidden="true"></span>
+          Tema
+        </button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Main -->
+      <div class="card">
+        <h2>Garanti Sorgulama</h2>
+        <p class="sub">Cihaz seri numarasını girerek garanti durumunu doğrulayabilirsiniz. Güvenlik nedeniyle bazı doğrulamalar adım adım yapılır.</p>
+
+        <form class="form" id="form" autocomplete="off">
+          <div class="row">
+            <input class="input" id="serial" inputmode="numeric" placeholder="Seri No (8-12 haneli)" maxlength="12" />
+            <button class="btn-primary btn" id="submitBtn" type="submit">
+              <span id="btnText">Sorgula</span>
+            </button>
+          </div>
+
+          <div class="hintline">
+            <span>Örnek format: <b>46789985</b></span>
+            <span>Bağlantı: <b>Güvenli</b> (TLS)</span>
+          </div>
+
+          <div class="progressWrap" id="progressWrap" aria-hidden="true">
+            <div class="progressBar" id="progressBar"></div>
+          </div>
+
+          <div class="status" id="status">
+            <span class="spinner" id="spinner" aria-hidden="true"></span>
+            <span id="statusText"></span>
+          </div>
+        </form>
+
+        <!-- Result -->
+        <div class="result" id="result">
+          <div class="resultHead">
+            <div>
+              <div style="font-weight:800; font-size:14px;" id="resTitle">Sorgu Sonucu</div>
+              <div style="color:var(--muted); font-size:12px; margin-top:4px;" id="resMeta"></div>
+            </div>
+            <div class="badge" id="resBadge"><span class="dot"></span><span id="badgeText">—</span></div>
+          </div>
+
+          <div class="resultBody">
+            <div class="box">
+              <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Cihaz Bilgileri</div>
+              <div class="k"><span>Telefon</span><b id="phone">—</b></div>
+              <div class="k"><span>Seri No</span><b id="serialOut">—</b></div>
+              <div class="k"><span>Kayıt Durumu</span><b id="reg">—</b></div>
+              <div class="k"><span>Kanal</span><b id="channel">—</b></div>
+              <div class="k"><span>Sorgu No</span><b id="reqId">—</b></div>
+            </div>
+
+            <div class="box">
+              <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Garanti Bilgileri</div>
+              <div class="k"><span>Garanti Süresi</span><b id="wYears">—</b></div>
+              <div class="k"><span>Satın Alma Tarihi</span><b id="pDate">—</b></div>
+              <div class="k"><span>Bitiş Tarihi</span><b id="eDate">—</b></div>
+              <div class="k"><span>Kalan Süre</span><b id="remaining">—</b></div>
+              <div class="k"><span>Kapsam</span><b id="coverage">—</b></div>
+
+              <div class="miniActions">
+                <button class="btn" id="copyBtn" type="button">Kopyala</button>
+                <button class="btn" id="printBtn" type="button">Yazdır</button>
+                <button class="btn" id="serviceBtn" type="button">Servis Bul</button>
+              </div>
+            </div>
+
+            <div class="box">
+              <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Notlar</div>
+              <ul class="list" id="notes">
+                <li>—</li>
+              </ul>
+              <div class="chip">İşlem Kaydı: Otomatik • Sistem: GSVC-PORTAL</div>
+            </div>
+
+            <div class="box">
+              <div style="font-weight:800; font-size:13px; margin-bottom:6px;">Destek</div>
+              <ul class="list">
+                <li>Yetkili servis işlemleri için satın alma belgesi istenebilir.</li>
+                <li>Garanti kapsamı; kullanıcı kaynaklı hasarları kapsamayabilir.</li>
+                <li>Gizlilik nedeniyle bazı bilgiler maskeleme ile gösterilir.</li>
+              </ul>
+              <div class="chip">Çalışma Saatleri: 09:00–18:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">© 2026 Gayphone Service Network • Bu sayfa demo amaçlıdır.</div>
+      </div>
+
+      <!-- Side -->
+      <div class="card">
+        <h2>Son Sorgular</h2>
+        <p class="sub">Bu cihazda yapılan son sorgular yerel olarak kaydedilir.</p>
+
+        <div id="history" class="history"></div>
+
+        <div style="margin-top:14px;">
+          <h3 class="asideTitle">İpuçları</h3>
+          <ul class="list">
+            <li>Seri numarası <b>8–12</b> haneli olmalıdır.</li>
+            <li>Sistem, doğrulama sırasında kısa süreli gecikme uygulayabilir.</li>
+            <li>Geçmişi temizlemek için “Tümünü Sil” kullanın.</li>
+          </ul>
+          <div class="miniActions" style="margin-top:12px;">
+            <button class="btn" id="clearHistoryBtn" type="button">Tümünü Sil</button>
+            <button class="btn" id="demoFillBtn" type="button">Demo Seri No</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalOverlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <h3>KVKK / Şartlar</h3>
+      <p>
+        Bu portal, garanti doğrulaması için seri numarası ile sorgu yapılmasına olanak sağlar.
+        Sorgu kayıtları yalnızca doğrulama amaçlı işlenir. Demo sayfada bilgiler örnek amaçlıdır.
+      </p>
+      <p>
+        Garanti koşulları; yetkisiz müdahale, sıvı teması, düşme/çarpma ve kullanıcı kaynaklı hasarları kapsam dışı bırakabilir.
+        Servise yönlendirme durumunda fatura/irsaliye talep edilebilir.
+      </p>
+      <div class="row">
+        <button class="btn-primary btn" id="closeModalBtn" type="button">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Demo veri tabanı ---
+    const DATA = {
+      "46789985": {
+        phone: "Gayphone 17 pro max",
+        warrantyYears: 3,
+        purchaseDate: "12.01.2026",
+        endDate: "12.01.2029",
+        registered: true,
+        channel: "Resmi Satış Noktası",
+        coverage: "Tam Kapsam",
+        notes: [
+          "Garanti durumu aktif görünüyor.",
+          "Servise başvuru sırasında IMEI/seri no eşleşmesi kontrol edilir.",
+          "Parça değişimi gereken durumlarda stok sürecine göre teslim süresi değişebilir."
+        ]
+      }
+    };
+
+    // --- UI Elemanları ---
+    const form = document.getElementById("form");
+    const serialInput = document.getElementById("serial");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const statusText = document.getElementById("statusText");
+    const spinner = document.getElementById("spinner");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+
+    const result = document.getElementById("result");
+    const resMeta = document.getElementById("resMeta");
+    const resBadge = document.getElementById("resBadge");
+    const badgeText = document.getElementById("badgeText");
+
+    const phone = document.getElementById("phone");
+    const serialOut = document.getElementById("serialOut");
+    const reg = document.getElementById("reg");
+    const channel = document.getElementById("channel");
+    const reqId = document.getElementById("reqId");
+
+    const wYears = document.getElementById("wYears");
+    const pDate = document.getElementById("pDate");
+    const eDate = document.getElementById("eDate");
+    const remaining = document.getElementById("remaining");
+    const coverage = document.getElementById("coverage");
+    const notesEl = document.getElementById("notes");
+
+    const copyBtn = document.getElementById("copyBtn");
+    const printBtn = document.getElementById("printBtn");
+    const serviceBtn = document.getElementById("serviceBtn");
+
+    const historyEl = document.getElementById("history");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const demoFillBtn = document.getElementById("demoFillBtn");
+
+    const themeBtn = document.getElementById("themeBtn");
+    const kvkkBtn = document.getElementById("kvkkBtn");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    // --- Yardımcılar ---
+    function nowTR(){
+      return new Intl.DateTimeFormat("tr-TR", {
+        dateStyle:"medium", timeStyle:"short"
+      }).format(new Date());
+    }
+    function parseTRDate(str){
+      // dd.mm.yyyy
+      const [d,m,y] = str.split(".").map(Number);
+      return new Date(y, (m-1), d, 12, 0, 0);
+    }
+    function daysBetween(a,b){
+      const ms = b.getTime() - a.getTime();
+      return Math.ceil(ms / (1000*60*60*24));
+    }
+    function makeReqId(){
+      const chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      let out = "GS-";
+      for(let i=0;i<10;i++) out += chars[Math.floor(Math.random()*chars.length)];
+      return out;
+    }
+    function maskSerial(s){
+      if (s.length <= 4) return s;
+      const head = s.slice(0,2);
+      const tail = s.slice(-2);
+      return head + "•".repeat(Math.max(0, s.length-4)) + tail;
+    }
+    function setLoading(on){
+      submitBtn.disabled = on;
+      serialInput.disabled = on;
+      spinner.style.display = on ? "inline-block" : "none";
+      btnText.textContent = on ? "Kontrol Ediliyor" : "Sorgula";
+      progressWrap.style.display = on ? "block" : "none";
+      if (!on) progressBar.style.width = "0%";
+    }
+    function setStatus(msg){
+      statusText.textContent = msg || "";
+    }
+    function showResult(){
+      result.style.display = "block";
+      result.scrollIntoView({behavior:"smooth", block:"nearest"});
+    }
+    function setBadge(type, text){
+      resBadge.classList.remove("ok","bad","warn");
+      if (type) resBadge.classList.add(type);
+      badgeText.textContent = text;
+    }
+    function shakeInput(){
+      serialInput.classList.remove("shake");
+      void serialInput.offsetWidth;
+      serialInput.classList.add("shake");
+    }
+
+    // --- Geçmiş (localStorage) ---
+    const HISTORY_KEY = "gayphone_warranty_history_v1";
+    function loadHistory(){
+      try{ return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+      catch{ return []; }
+    }
+    function saveHistory(items){
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0,8)));
+    }
+    function addHistoryItem(serial, ok){
+      const items = loadHistory();
+      items.unshift({
+        serial,
+        ok,
+        time: new Date().toISOString()
+      });
+      saveHistory(items);
+      renderHistory();
+    }
+    function renderHistory(){
+      const items = loadHistory();
+      historyEl.innerHTML = "";
+      if (!items.length){
+        historyEl.innerHTML = `<div style="color:var(--muted); font-size:13px;">Henüz sorgu yapılmadı.</div>`;
+        return;
+      }
+      items.forEach((it, idx) => {
+        const t = new Date(it.time);
+        const timeStr = new Intl.DateTimeFormat("tr-TR", {dateStyle:"short", timeStyle:"short"}).format(t);
+        const badge = it.ok ? "Aktif" : "Bulunamadı";
+        const dot = it.ok ? "🟢" : "🔴";
+        const div = document.createElement("div");
+        div.className = "histItem";
+        div.innerHTML = `
+          <div>
+            <div style="font-weight:700;">${dot} ${maskSerial(it.serial)} • ${badge}</div>
+            <small>${timeStr}</small>
+          </div>
+          <button type="button" data-serial="${it.serial}">Tekrar</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => {
+          serialInput.value = it.serial;
+          serialInput.focus();
+        });
+        historyEl.appendChild(div);
+      });
+    }
+
+    // --- Tema ---
+    const THEME_KEY = "gayphone_theme_v1";
+    function setTheme(theme){
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    function initTheme(){
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved) return setTheme(saved);
+      // Sistem tercihi
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      setTheme(prefersDark ? "dark" : "light");
+    }
+
+    // --- Modal ---
+    function openModal(){
+      modalOverlay.style.display = "grid";
+      modalOverlay.setAttribute("aria-hidden", "false");
+    }
+    function closeModal(){
+      modalOverlay.style.display = "none";
+      modalOverlay.setAttribute("aria-hidden", "true");
+    }
+
+    // --- Akış (gerçekçi doğrulama adımları) ---
+    function runVerificationFlow(entered){
+      const steps = [
+        { p: 18, msg: "Seri formatı kontrol ediliyor…" },
+        { p: 48, msg: "Kayıt veritabanı sorgulanıyor…" },
+        { p: 76, msg: "Garanti kapsamı doğrulanıyor…" },
+        { p: 100, msg: "Sonuç hazırlanıyor…" }
+      ];
+
+      let i = 0;
+      setLoading(true);
+      setBadge(null, "İşleniyor");
+      setStatus(steps[0].msg);
+      progressBar.style.width = steps[0].p + "%";
+
+      const tick = () => {
+        i++;
+        if (i >= steps.length){
+          finish(entered);
+          return;
+        }
+        setStatus(steps[i].msg);
+        progressBar.style.width = steps[i].p + "%";
+
+        // adımlar arası küçük gecikme (gerçekçi)
+        const delay = 450 + Math.floor(Math.random()*400);
+        setTimeout(tick, delay);
+      };
+
+      const startDelay = 450 + Math.floor(Math.random()*350);
+      setTimeout(tick, startDelay);
+    }
+
+    function finish(entered){
+      const info = DATA[entered];
+      const requestId = makeReqId();
+      const queryTime = nowTR();
+
+      resMeta.textContent = `Sorgu Zamanı: ${queryTime} • Referans: ${requestId}`;
+      reqId.textContent = requestId;
+
+      serialOut.textContent = entered;
+      channel.textContent = info?.channel || "—";
+
+      if (!info){
+        // Not found
+        setBadge("bad", "Kayıt Bulunamadı");
+        phone.textContent = "—";
+        reg.textContent = "Kayıt yok";
+        wYears.textContent = "—";
+        pDate.textContent = "—";
+        eDate.textContent = "—";
+        remaining.textContent = "—";
+        coverage.textContent = "—";
+        notesEl.innerHTML = `
+          <li>Girilen seri numarası sistemde bulunamadı.</li>
+          <li>Seri numarasını kontrol edip tekrar deneyin (8–12 hane).</li>
+          <li>Satın alma belgeniz varsa yetkili servise başvurabilirsiniz.</li>
+        `;
+        setStatus("Doğrulama başarısız.");
+        addHistoryItem(entered, false);
+        setLoading(false);
+        showResult();
+        return;
+      }
+
+      // Found
+      phone.textContent = info.phone;
+      reg.textContent = info.registered ? "Kayıt mevcut" : "Kayıt yok";
+      wYears.textContent = `${info.warrantyYears} yıl`;
+      pDate.textContent = info.purchaseDate;
+      eDate.textContent = info.endDate;
+      coverage.textContent = info.coverage;
+
+      const now = new Date();
+      const end = parseTRDate(info.endDate);
+      const start = parseTRDate(info.purchaseDate);
+
+      // durum
+      const isActive = now.getTime() <= end.getTime();
+      const beforeStart = now.getTime() < start.getTime();
+
+      if (beforeStart){
+        setBadge("warn", "Başlangıç Bekleniyor");
+        remaining.textContent = "Henüz başlamadı";
+      } else if (isActive){
+        setBadge("ok", "Garanti Aktif");
+        const left = daysBetween(now, end);
+        remaining.textContent = `${left} gün`;
+      } else {
+        setBadge("bad", "Süresi Doldu");
+        const passed = daysBetween(end, now);
+        remaining.textContent = `Dolalı ${passed} gün`;
+      }
+
+      // notlar
+      notesEl.innerHTML = "";
+      info.notes.forEach(n=>{
+        const li = document.createElement("li");
+        li.textContent = n;
+        notesEl.appendChild(li);
+      });
+
+      setStatus("Doğrulama tamamlandı.");
+      addHistoryItem(entered, true);
+      setLoading(false);
+      showResult();
+    }
+
+    // --- Form doğrulama ---
+    function normalizeSerial(v){
+      // sadece rakam
+      return (v || "").replace(/\D/g, "");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const entered = normalizeSerial(serialInput.value);
+      serialInput.value = entered;
+
+      result.style.display = "none";
+
+      if (!entered){
+        setStatus("Lütfen seri numarasını girin.");
+        setBadge("bad", "Hata");
+        shakeInput();
+        return;
+      }
+      if (entered.length < 8 || entered.length > 12){
+        setStatus("Seri numarası 8–12 haneli olmalıdır.");
+        setBadge("bad", "Geçersiz Format");
+        shakeInput();
+        return;
+      }
+
+      // basit rate limit hissi
+      if (submitBtn.disabled) return;
+
+      runVerificationFlow(entered);
+    });
+
+    // --- Kopyala / Yazdır / Servis Bul ---
+    copyBtn.addEventListener("click", async () => {
+      const text =
+`Garanti Sorgu Sonucu
+Telefon: ${phone.textContent}
+Seri No: ${serialOut.textContent}
+Garanti Süresi: ${wYears.textContent}
+Satın Alma Tarihi: ${pDate.textContent}
+Bitiş Tarihi: ${eDate.textContent}
+Kalan Süre: ${remaining.textContent}
+Kapsam: ${coverage.textContent}
+Sorgu No: ${reqId.textContent}
+Zaman: ${resMeta.textContent.replace("Sorgu Zamanı: ","").split(" • ")[0]}`;
+      try{
+        await navigator.clipboard.writeText(text);
+        setStatus("Sonuç panoya kopyalandı.");
+      }catch{
+        setStatus("Kopyalama izin gerektirebilir. (Tarayıcı kısıtı)");
+      }
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+
+    serviceBtn.addEventListener("click", () => {
+      setStatus("En yakın yetkili servis için: (demo) 444 0 000");
+      alert("Demo: Servis bulma modülü devre dışı.\n(Gerçekçilik için bu buton var 😄)");
+    });
+
+    // --- Geçmiş kontrol ---
+    clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+      setStatus("Sorgu geçmişi temizlendi.");
+    });
+
+    demoFillBtn.addEventListener("click", () => {
+      serialInput.value = "46789985";
+      serialInput.focus();
+      setStatus("Demo seri numarası yerleştirildi.");
+    });
+
+    // --- Tema / KVKK ---
+    themeBtn.addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+    kvkkBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // --- Init ---
+    initTheme();
+    renderHistory();
+    setStatus("Hazır. Seri numarası girip sorgulayabilirsiniz.");
+  </script>
+</body>
+</html>
